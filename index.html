@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080a10">
+  <meta name="description" content="Explore a question with parallel research agents, inspect their evidence and follow every citation.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="dot-mode" content="device">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://en.wikipedia.org https://api.duckduckgo.com https://api.crossref.org https://www.ebi.ac.uk https://hn.algolia.com https://www.gov.uk https://images-api.nasa.gov">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dot Swarm">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Dot Swarm</title>
+  <link rel="icon" href="assets/mark.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="font" type="font/woff2" href="assets/manrope-500.woff2" crossorigin>
+</head>
+<body>
+  <header><div class="bar">
+    <button id="brand" aria-label="Dot Swarm home"><img src="assets/mark.png" alt="">Dot Swarm</button>
+    <nav aria-label="Workspace">
+      <button id="home" aria-current="page"><i class="ic search"></i><span>Research</span></button>
+      <button id="history" aria-label="Research history"><i class="ic history"></i><span>History</span></button>
+      <button id="saved" aria-label="Saved research"><i class="ic save"></i><span>Saved</span></button>
+    </nav>
+    <div class="tools">
+      <button id="health"><b class="lamp"></b><span>Connecting</span></button>
+      <button id="settings" class="round" aria-label="Settings"><i class="ic gear"></i></button>
+    </div>
+  </div></header>
+  <main>
+    <div id="notice" hidden></div>
+    <div id="stage">
+      <div id="left">
+        <form id="ask">
+          <h1>Ask the swarm<span>.</span></h1>
+          <div class="composer">
+            <textarea aria-label="Research question" id="question" maxlength="480" placeholder="What would you like to research?" required rows="2" enterkeyhint="search"></textarea>
+            <div class="row querytools">
+              <button type="button" class="chip" id="sourcesPick"><i class="ic web"></i><span>All sources</span><b class="caret"></b></button>
+              <button type="button" class="chip" id="timePick"><i class="ic time"></i><span>60s</span><b class="caret"></b></button>
+              <button type="button" id="mic" class="round" aria-label="Dictate a question"><i class="ic mic"></i></button>
+            </div>
+          </div>
+          <section class="scale">
+            <div class="row"><i class="ic agents"></i><strong>Swarm size</strong><output for="count" id="amount">100 agents</output></div>
+            <div class="track">
+              <div class="rail"></div><div class="ticks"></div>
+              <input id="count" type="range" min="0" max="5" value="3" aria-label="Number of research agents" step="1">
+            </div>
+          </section>
+          <button class="primary" type="submit" id="start">Start research <i class="ic arrow"></i></button>
+        </form>
+        <section id="session" hidden>
+          <div class="row topactions">
+            <button class="text" id="new">＋ New research</button>
+            <button class="round" id="pin" aria-label="Save research"><i class="ic save"></i></button>
+          </div>
+          <h1 id="title"></h1>
+          <div class="row liveinfo"><b class="lamp"></b><strong id="phase" role="status"></strong><small id="elapsed"></small></div>
+          <progress id="progress" max="100" value="0"></progress>
+          <div id="stats"></div>
+          <div class="row sessiontools">
+            <button class="chip" id="showAgents"><i class="ic agents"></i> Inspect agents</button>
+            <button class="chip" id="filter"><i class="ic filter"></i><span>All roles</span></button>
+          </div>
+          <div id="recent"></div>
+          <button class="primary stop" id="stop">Stop research</button>
+        </section>
+      </div>
+      <section id="viewer" aria-label="Interactive research brain">
+        <div class="halo"></div>
+        <canvas id="brain" width="640" height="465" aria-label="3D brain. Drag to rotate, pinch to zoom. Select an agent node to inspect it." tabindex="0"></canvas>
+        <div id="brainFallback" hidden>3D rendering unavailable. Use Inspect agents for all findings.</div>
+        <div class="viewTools">
+          <button id="reset" aria-label="Reset brain rotation and zoom" title="Reset view"><i class="ic rotate"></i><span>Drag to rotate</span></button>
+          <div class="viewButtons">
+            <button id="zoomOut" aria-label="Zoom out">−</button>
+            <button id="zoomIn" aria-label="Zoom in">+</button>
+            <button id="expand" aria-label="Expand brain"><i class="ic expand"></i></button>
+          </div>
+        </div>
+        <button id="skip" hidden>Skip intro</button>
+      </section>
+    </div>
+    <section id="explore">
+      <div class="row section"><h2>Try a question</h2><button id="shuffle" class="text"><span aria-hidden="true">⟳</span> Shuffle</button></div>
+      <div id="suggestions"></div>
+    </section>
+    <section id="results" hidden>
+      <div id="agentStrip"></div>
+      <article id="answer">
+        <div class="row section"><img src="assets/mark.png" alt=""><h2>Swarm answer</h2><button id="speak" class="round" aria-label="Read answer aloud"><i class="ic speaker"></i></button></div>
+        <div id="claims" aria-live="polite"></div>
+        <form id="follow" hidden><input id="next" aria-label="Ask a follow-up" placeholder="Ask a follow-up…" maxlength="280" required><button class="round" aria-label="Research follow-up"><i class="ic arrow"></i></button></form>
+      </article>
+      <div id="ranked">
+        <div class="row section"><h2>Sources <span id="total"></span></h2><button class="text" id="scoreInfo">How scores work</button></div>
+        <div id="sorters">
+          <select id="order" aria-label="Sort sources"><option value="score">Highest score</option><option value="date">Newest first</option><option value="domain">Domain A–Z</option><option value="type">Source type</option></select>
+          <select id="type" aria-label="Filter by type"><option value="">All types</option></select>
+          <select id="domain" aria-label="Filter by domain"><option value="">All domains</option></select>
+          <select id="since" aria-label="Filter by date"><option value="0">Any date</option><option value="30">Past month</option><option value="365">Past year</option><option value="1826">Past 5 years</option></select>
+          <select id="minscore" aria-label="Minimum score"><option value="0">Any score</option><option value="50">50 and up</option><option value="75">75 and up</option><option value="90">90 and up</option></select>
+        </div>
+        <div id="cards"></div>
+      </div>
+    </section>
+    <footer><button class="text" id="about">About Dot Swarm</button><span id="version"></span></footer>
+  </main>
+  <dialog id="sheet"><div class="row sheetHeader"><h2></h2><button class="round close" aria-label="Close">×</button></div><div id="panel"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body></html>
+

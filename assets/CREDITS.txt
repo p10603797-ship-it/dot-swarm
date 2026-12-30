@@ -1,0 +1,13 @@
+Anatomy attribution
+
+cortex.bin is derived from "Brain AS.stl" by AgnieszkaStarostecka (2023).
+https://commons.wikimedia.org/wiki/File:Brain_AS.stl
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+For Dot Swarm, the source mesh was simplified, smoothed, reoriented,
+rescaled and quantized. Surface normals, ambient occlusion and an order
+for distributing up to 500 interactive markers were calculated. The
+lighting, fibres, colours and research overlays are illustrative.
+Brain regions have no clinical significance in this visualization.
+The author does not endorse Dot Swarm.
